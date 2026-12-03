@@ -1,0 +1,422 @@
+/* The new report widget: BH_ReportScreen and the small widgets it fills at runtime
+   (BH_AttachmentRow, BH_PromptItem, BH_Glyph, BH_ClipFrame, BH_TextLine) plus the
+   background-upload toast (BH_UploadToast). A port of the Unity widget's USS
+   (Runtime/UI/BugReportWidget.uss); sizes are its px at 1920x1080.
+
+   Units: Font.Size is points, px * 0.75. Font.LetterSpacing is 1/1000 em; Unity's
+   letter-spacing Npx is N/100 em, so 1.5px -> 15. Unity borders take layout space,
+   UMG outlines are drawn inside the brush, so a Border's Padding here is Unity's
+   border + padding: 3px border + 14px 17px padding -> Padding 20 17.
+
+   Slate truncates letter spacing to whole pixels per glyph (LetterSpacing x points
+   / 1000 at 1080p), so Unity's fractional spacing below 1px vanishes here; measured
+   against Unity's renders that is the nearest whole pixel everywhere but the
+   kicker, whose 0.91px is raised to 1px (56 instead of 38).
+
+   --bh-* tokens are the theme. Their values here are the Dark theme; every property
+   set from one is re-coloured at runtime (FBH_WidgetStyler::SetTheme). Rules naming a
+   widget type and a class (Border.row--focused) are states the game switches at
+   runtime; rules with a class only are applied when the asset is built. */
+
+:root {
+  --bh-ground: #1B1E27;
+  --bh-surface: #2D313E;
+  --bh-surface-hi: #4A4E5A;
+  --bh-line: #424757;
+  --bh-text: #E5E6EB;
+  --bh-muted: #A1A5AF;
+  --bh-accent: #FF7A59;
+  --bh-on-accent: #1D0F0C;
+  --bh-ok: #5BC489;
+  --bh-warn: #E9B949;
+  --bh-err: #E5484D;
+  --bh-field: #111318;
+  --bh-field-hi: #181A22;
+  --bh-bar: #101217;
+  --bh-scrim: #1B1E27D1;
+  --bh-radius: 10;
+}
+
+/* Barlow 24px in the theme's text colour, no shadow (a shadow offset adds to the line height). */
+Text {
+  font-family: barlow;
+  font-weight: regular;
+  font-size: 24;
+  color: var(--bh-text);
+}
+
+/* ------------------------------------------------------------------ backdrop */
+
+.scrim      { background: var(--bh-scrim); padding: 0; }
+.scrim-left { background: var(--bh-ground); opacity: 0.55; padding: 0; }
+
+/* ------------------------------------------------------------------ header */
+
+.head   { margin-bottom: 29; }
+.kicker {
+  font-family: barlow-semi-condensed;
+  font-weight: bold;
+  letter-spacing: 0.056em;
+  color: var(--bh-accent);
+}
+.title  {
+  font-family: barlow-semi-condensed;
+  font-weight: bold;
+  font-size: 48;
+  letter-spacing: 0.01em;
+  margin: 0 10 0 9;
+}
+.sub    { color: var(--bh-muted); wrap: word; }
+Text.title--err { color: var(--bh-err); }
+Text.title--warn { color: var(--bh-warn); }
+Text.sub--err   { color: var(--bh-err); }
+Text.sub--warn  { color: var(--bh-warn); }
+
+/* ------------------------------------------------------------------ tabs (BH_Tabs) */
+
+/* The title's height and padding, so the form stays where it is under either. */
+.tabs-slot { height: 58; margin: 0 10 0 9; }
+.tabs-prev { align-y: center; margin-right: 18; }
+.tabs-next { align-y: center; }
+.tab       { align-y: end; margin-right: 34; }
+.tab-line  { margin-bottom: 6; }
+.tab-key   { align-y: center; margin-right: 12; }
+.tab-text  {
+  font-family: barlow-semi-condensed;
+  font-weight: bold;
+  font-size: 38;
+  letter-spacing: 0.01em;
+  color: var(--bh-muted);
+  align-y: center;
+}
+Text.tab-text--on    { color: var(--bh-text); }
+Text.tab-text--hover { color: var(--bh-text); }
+.tab-mark-size { height: 5; }
+.tab-mark  { background: #00000000; padding: 0; }
+Box.tab-mark--on { background: var(--bh-accent); }
+.tab-badge {
+  background: var(--bh-line);
+  radius: 14;
+  padding: 11 1;
+  margin-left: 12;
+  align-y: center;
+}
+Box.tab-badge--on { background: var(--bh-accent); }
+.tab-badge-text { font-family: barlow-semi-condensed; font-weight: bold; font-size: 22; }
+Text.tab-badge-text--on { color: var(--bh-on-accent); }
+
+/* ------------------------------------------------------------------ fields */
+
+.field     { margin-bottom: 20; }
+.field-top { margin-bottom: 9; }
+.label {
+  font-family: barlow-semi-condensed;
+  font-weight: semibold;
+  font-size: 26;
+  letter-spacing: 0.015em;
+  color: var(--bh-muted);
+  align-y: end;
+}
+.tag   { font-weight: medium; color: var(--bh-muted); align-y: end; }
+Text.label--focused { font-weight: bold; color: var(--bh-text); }
+Text.tag--focused   { color: var(--bh-text); }
+Text.tag--limit     { color: var(--bh-warn); }
+
+/* The glow is a ring 7px outside the box, so its slot padding is negative. */
+.glow {
+  background: var(--bh-accent);
+  radius: var(--bh-radius);
+  opacity: 0.24;
+  visibility: hidden;
+  margin: -7;
+  align-x: fill;
+  align-y: fill;
+}
+.box {
+  background: var(--bh-field);
+  radius: var(--bh-radius);
+  border-width: 3;
+  border-color: var(--bh-line);
+  padding: 20 17;
+  align-x: fill;
+  align-y: fill;
+}
+Box.box--hover   { border-color: var(--bh-muted); }
+Box.box--focused {
+  background: var(--bh-field-hi);
+  border-width: 5;
+  border-color: var(--bh-accent);
+}
+
+.input {
+  font-family: barlow;
+  font-weight: regular;
+  font-size: 30;
+  color: var(--bh-text);
+  align-x: fill;
+  align-y: fill;
+}
+/* a word wider than a multi-line field breaks inside it, instead of scrolling the field sideways */
+.input-lines { wrap: anywhere; }
+.field-note { font-size: 26; color: var(--bh-warn); wrap: word; margin-top: 10; }
+.hint  { font-size: 30; color: var(--bh-muted); visibility: passive; }
+
+/* ------------------------------------------------------------------ rows */
+
+.row-size { min-height: 64; }
+.row {
+  background: var(--bh-surface);
+  radius: var(--bh-radius);
+  padding: 22 0;
+  content-y: center;
+}
+Box.row--hover   { background: var(--bh-surface-hi); }
+/* The outline colour only with the outline: Slate antialiases a coloured 0px outline into the corners. */
+Box.row--focused {
+  background: var(--bh-surface-hi);
+  border-width: 5;
+  border-color: var(--bh-accent);
+}
+.row-name  { font-weight: medium; font-size: 28; align-y: center; }
+.row-meta  { color: var(--bh-muted); margin-left: 15; align-y: center; }
+.row-gap   { grow: 1; width: 15; height: 0; }
+.row-value {
+  font-family: barlow-semi-condensed;
+  font-weight: bold;
+  font-size: 26;
+  letter-spacing: 0.013em;
+  color: var(--bh-accent);
+  align-y: center;
+}
+Text.row-name--focused { font-weight: bold; }
+Text.row-name--two     { font-size: 26; }
+Text.row-value--two    { font-size: 24; }
+Text.row-name--off     { color: var(--bh-muted); }
+Text.value--muted { color: var(--bh-muted); }
+Text.value--ok    { color: var(--bh-ok); }
+Text.value--warn  { color: var(--bh-warn); }
+Text.value--err   { color: var(--bh-err); }
+
+/* Include or leave out: a box ticked in the accent colour. The tick is JetBrains Mono's,
+   the only bundled font that has one; unticked it is drawn clear. */
+.check-size {
+  width: 38;
+  height: 38;
+  align-y: center;
+  margin-right: 18;
+}
+.check {
+  background: #00000000;
+  radius: 7;
+  border-width: 3;
+  border-color: var(--bh-muted);
+  padding: 0;
+  content-x: center;
+  content-y: center;
+}
+Box.check--hover { border-color: var(--bh-text); }
+Box.check--on    { background: var(--bh-accent); border-color: var(--bh-accent); }
+.check-mark { font-family: jetbrains-mono; font-weight: regular; font-size: 28; color: #00000000; }
+Text.check-mark--on { color: var(--bh-on-accent); }
+
+/* The report type: both values in view, the chosen one filled. */
+.switch {
+  background: var(--bh-field);
+  radius: 8;
+  padding: 4;
+  align-y: center;
+}
+.switch-option {
+  background: #00000000;
+  radius: 6;
+  padding: 18 7;
+  content-x: center;
+  content-y: center;
+}
+Box.switch-option--on { background: var(--bh-accent); }
+.switch-text {
+  font-family: barlow-semi-condensed;
+  font-weight: bold;
+  font-size: 24;
+  letter-spacing: 0.06em;
+  color: var(--bh-muted);
+}
+Text.switch-text--hover { color: var(--bh-text); }
+Text.switch-text--on    { color: var(--bh-on-accent); }
+
+.mini       {
+  width: 86;
+  height: 10;
+  visibility: collapsed;
+  margin-right: 12;
+  align-y: center;
+}
+.mini-track { background: var(--bh-line); padding: 0; content-x: start; }
+.mini-fill  { background: var(--bh-accent); padding: 0; }
+
+/* ------------------------------------------------------------------ preview pane */
+
+.pane {
+  background: var(--bh-field);
+  radius: var(--bh-radius);
+  border-width: 3;
+  border-color: var(--bh-line);
+  padding: 3;
+}
+.pane-content { clip: true; }
+.empty {
+  color: var(--bh-muted);
+  text-align: center;
+  align-x: center;
+  align-y: center;
+}
+
+/* The full-screen log's scrollbar, shown when there is more than fits, in the theme's colours. */
+.log-scroll {
+  scrollbar-color: var(--bh-line);
+  scrollbar-hover-color: var(--bh-muted);
+  scrollbar-active-color: var(--bh-accent);
+}
+.log-line { font-family: jetbrains-mono; font-size: 20; color: var(--bh-muted); }
+Text.log--warn { color: var(--bh-warn); }
+Text.log--err  { color: var(--bh-err); }
+Text.log--wrap { wrap: word; }
+
+.frame-ground { background: var(--bh-surface); padding: 0; }
+/* the chip keeps the time readable over a bright floor or sky */
+.frame-chip {
+  background: #0000009E;
+  radius: 4;
+  padding: 6 1;
+  align-x: start;
+  align-y: end;
+  margin: 8 6;
+}
+.frame-time { font-family: jetbrains-mono; font-size: 17; color: #FFFFFF; }
+.frame-ring {
+  background: #00000000;
+  border-width: 3;
+  border-color: var(--bh-accent);
+  visibility: hidden;
+  radius: pill;
+}
+
+.caption {
+  font-family: barlow-semi-condensed;
+  font-weight: semibold;
+  letter-spacing: 0.014em;
+  color: var(--bh-muted);
+  align-y: center;
+}
+/* padding with matching negative slot padding leaves room for the hover pill without moving the caption */
+.caption-action {
+  background: #00000000;
+  radius: var(--bh-radius);
+  padding: 10 4;
+  content-y: center;
+  margin: 19 -4 -10 -4;
+  align-y: center;
+}
+Box.caption-action--hover { background: var(--bh-surface); }
+.caption-right { font-weight: medium; margin-left: 10; align-y: center; }
+.group {
+  font-family: barlow-semi-condensed;
+  font-weight: semibold;
+  font-size: 26;
+  letter-spacing: 0.015em;
+  color: var(--bh-muted);
+}
+
+/* ------------------------------------------------------------------ sent */
+
+.note { font-size: 26; color: var(--bh-muted); wrap: word; margin-bottom: 20; }
+Text.note--err { color: var(--bh-err); }
+.sent-list { font-size: 26; wrap: word; }
+
+/* ------------------------------------------------------------------ prompt bar */
+
+.bar-line { background: var(--bh-line); padding: 0; }
+.bar      { background: var(--bh-bar); padding: 82 0; }
+.prompt-size { min-height: 64; }
+.prompt {
+  background: #00000000;
+  radius: var(--bh-radius);
+  padding: 14 0;
+  content-y: center;
+}
+Box.prompt--hover { background: var(--bh-surface); }
+.prompt-label { font-size: 26; margin-left: 12; align-y: center; }
+Text.prompt-label--primary { font-weight: bold; color: var(--bh-accent); }
+
+/* Glyphs: each platform's own colours, not the theme's. Every shape is an edge
+   Border around a face Border, so a key can show its deeper bottom edge and a pad
+   button its ring. The PlayStation symbols come from JetBrains Mono, the only
+   bundled font that has them. */
+.cap-size { height: 37; align-y: center; }
+.round-size { width: 37; }
+.cap-edge {
+}
+.cap-face {
+  content-x: center;
+  content-y: center;
+}
+.cap-text { font-weight: bold; }
+
+.key-size { min-width: 37; }
+.key-edge { background: #A9ADB8; radius: 6; padding: 1 1 1 4; }
+.key-face { background: #E7E8EC; radius: 5; padding: 9 0; }
+.key-text { font-size: 19; color: #14161C; }
+/* Barlow has no arrows. */
+Text.key-text--symbol { font-family: jetbrains-mono; font-weight: regular; }
+
+.pad-edge { background: #5CB82C; radius: 19; padding: 2; }
+.pad-face { background: #5CB82C; radius: 17; padding: 0; }
+.pad-text { font-size: 21; color: #FFFFFF; }
+Box.pad--xbox-a { background: #5CB82C; }
+Box.pad--xbox-b { background: #E0463C; }
+Box.pad--xbox-x { background: #2F7FD4; }
+Box.pad--xbox-y { background: #F1C21B; }
+Text.pad--xbox-y { color: #1B1500; }
+Box.pad-edge--ps { background: #3B4150; }
+Box.pad-face--ps { background: #0D0F14; }
+Text.pad--ps { font-family: jetbrains-mono; font-weight: regular; font-size: 32; }
+Text.pad--ps-cross    { color: #8FB4F2; }
+Text.pad--ps-circle   { color: #EF7479; }
+Text.pad--ps-square   { color: #E28BD0; }
+Text.pad--ps-triangle { color: #6FD0B1; }
+Box.pad-edge--switch { background: #555A66; }
+Box.pad-face--switch { background: #2B2E36; }
+Text.pad--switch { color: #F2F3F5; }
+
+.chip-edge { background: #3B4150; radius: 8; padding: 2; }
+.chip-face { background: #0D0F14; radius: 6; padding: 12 0; }
+.chip-text {
+  font-family: jetbrains-mono;
+  font-weight: regular;
+  font-size: 18;
+  letter-spacing: 0.02em;
+  color: #CFD3DC;
+}
+
+.stick-edge { background: #5B6170; radius: 19; padding: 3; }
+.stick-face { background: #0D0F14; radius: 16; padding: 0; }
+.stick-text { font-size: 19; color: #CFD3DC; }
+
+/* ------------------------------------------------------------------ toast */
+
+.toast {
+  background: var(--bh-ground);
+  radius: var(--bh-radius);
+  border-width: 3;
+  border-color: var(--bh-line);
+  padding: 0;
+}
+.toast-strip {
+  background: var(--bh-accent);
+  radius: 10 0 0 10;
+  padding: 0;
+}
+Box.toast-strip--ok  { background: var(--bh-ok); }
+Box.toast-strip--err { background: var(--bh-err); }
+.toast-title { font-family: barlow-semi-condensed; font-weight: bold; font-size: 28; letter-spacing: 0.008em; }
+.toast-sub   { color: var(--bh-muted); }

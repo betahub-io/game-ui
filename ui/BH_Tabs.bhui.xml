@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header's two tabs: the report form and its attachments (the full-screen
+     preview). UBH_TabsWidget sets the labels and the count, marks the open tab, and
+     builds the key glyphs: 1 and 2 inside the tabs on a keyboard, the shoulder
+     buttons either side on a pad. -->
+<Widget asset="BH_Tabs" styles="BH_Widgets.bhui.css" umg.parent="BH_TabsWidget">
+  <Row name="Tabs">
+    <Row name="PrevButton" class="tabs-prev" />
+    <Column name="ReportTab" class="tab" visibility="visible">
+      <Row name="ReportLine" class="tab-line">
+        <Row name="ReportKey" class="tab-key" />
+        <Text name="ReportText" class="tab-text">REPORT A BUG</Text>
+      </Row>
+      <Size name="ReportMarkSize" class="tab-mark-size">
+        <Box name="ReportMark" class="tab-mark" />
+      </Size>
+    </Column>
+    <Column name="AttachmentsTab" class="tab" visibility="visible">
+      <Row name="AttachmentsLine" class="tab-line">
+        <Row name="AttachmentsKey" class="tab-key" />
+        <Text name="AttachmentsText" class="tab-text">ATTACHMENTS</Text>
+        <Box name="AttachmentsBadge" class="tab-badge">
+          <Text name="AttachmentsCount" class="tab-badge-text">3</Text>
+        </Box>
+      </Row>
+      <Size name="AttachmentsMarkSize" class="tab-mark-size">
+        <Box name="AttachmentsMark" class="tab-mark" />
+      </Size>
+    </Column>
+    <Row name="NextButton" class="tabs-next" />
+  </Row>
+</Widget>

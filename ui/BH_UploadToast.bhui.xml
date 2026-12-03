@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown over the running game while a report uploads in the background, then
+     briefly when it is sent or has failed. UBH_UploadToastWidget paints the progress
+     ring over Ring. -->
+<Widget asset="BH_UploadToast" styles="BH_Widgets.bhui.css" umg.parent="BH_UploadToastWidget">
+  <Stack name="Root" visibility="passive">
+    <Size name="ToastSize" min-height="64"
+        align-x="end" align-y="end" margin="0 0 96 158">
+      <Box name="Toast" class="toast">
+        <Row name="Line">
+          <Size name="StripSize" width="7">
+            <Box name="Strip" class="toast-strip" />
+          </Size>
+          <Size name="Ring" width="46"
+              height="46"
+              align-y="center" margin="27 22 19 22" />
+          <Column name="Texts" align-y="center" margin="0 22 30 22">
+            <Text name="Title" class="toast-title">UPLOADING YOUR REPORT</Text>
+            <Text name="Subtitle" class="toast-sub">45% · the game continues</Text>
+          </Column>
+        </Row>
+      </Box>
+    </Size>
+  </Stack>
+</Widget>

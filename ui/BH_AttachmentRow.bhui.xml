@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A settings-style row: an attachment on the compose and uploading screens, and in
+     the full-screen preview's list. UBH_AttachmentRowWidget sets the texts, the
+     checkbox, the value tone, the upload bar and the focus and hover classes. A click
+     on the checkbox includes or leaves out; a click elsewhere only selects the row. -->
+<Widget asset="BH_AttachmentRow" styles="BH_Widgets.bhui.css" umg.parent="BH_AttachmentRowWidget">
+  <Size name="RowSize" class="row-size">
+    <Box name="Row" class="row">
+      <Row name="Line">
+        <Size name="Check" class="check-size">
+          <Box name="CheckBox" class="check">
+            <Text name="CheckMark" class="check-mark">✓</Text>
+          </Box>
+        </Size>
+        <Text name="Name" class="row-name">Screenshot</Text>
+        <Text name="Meta" class="row-meta">this frame</Text>
+        <Space name="Gap" class="row-gap" />
+        <Size name="Mini" class="mini">
+          <Box name="MiniTrack" class="mini-track">
+            <Size name="MiniFill" width="0">
+              <Box name="MiniBar" class="mini-fill" />
+            </Size>
+          </Box>
+        </Size>
+        <Text name="Value" class="row-value">INCLUDED</Text>
+      </Row>
+    </Box>
+  </Size>
+</Widget>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One thumbnail of the recording pane, with the time it was captured. The newest
+     frame shows the accent ring at full opacity; UBH_ClipFrameWidget crops or fits
+     the image to the cell. -->
+<Widget asset="BH_ClipFrame" styles="BH_Widgets.bhui.css" umg.parent="BH_ClipFrameWidget">
+  <Stack name="Frame" opacity="0.85" clip="true">
+    <Box name="Ground" class="frame-ground" align-x="fill" align-y="fill" />
+    <Size name="ImageSize" align-x="center" align-y="center">
+      <Image name="Image" tint="#2A2420" />
+    </Size>
+    <Box name="Ring" class="frame-ring" align-x="fill" align-y="fill" />
+    <Box name="Chip" class="frame-chip">
+      <Text name="Time" class="frame-time">13:27:09</Text>
+    </Box>
+  </Stack>
+</Widget>

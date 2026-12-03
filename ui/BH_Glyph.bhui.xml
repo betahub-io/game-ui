@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button glyph of the prompt bar: a keyboard key, a pad face button, the d-pad
+     chip or a thumbstick. UBH_GlyphWidget shows one shape and sets its variant class
+     (pad - -xbox-a, pad - -ps-cross, ...). The default shape and text are what the
+     designer sees. -->
+<Widget asset="BH_Glyph" styles="BH_Widgets.bhui.css" umg.parent="BH_GlyphWidget">
+  <Stack name="Shapes">
+    <Size name="Key" class="cap-size key-size">
+      <Box name="KeyEdge" class="cap-edge key-edge">
+        <Box name="KeyFace" class="cap-face key-face">
+          <Text name="KeyText" class="cap-text key-text">Enter</Text>
+        </Box>
+      </Box>
+    </Size>
+    <Size name="Pad" class="cap-size round-size" visibility="collapsed">
+      <Box name="PadEdge" class="cap-edge pad-edge">
+        <Box name="PadFace" class="cap-face pad-face">
+          <Text name="PadText" class="cap-text pad-text">A</Text>
+        </Box>
+      </Box>
+    </Size>
+    <Size name="Chip" class="cap-size" visibility="collapsed">
+      <Box name="ChipEdge" class="cap-edge chip-edge">
+        <Box name="ChipFace" class="cap-face chip-face">
+          <Text name="ChipText" class="chip-text">▲ ▼</Text>
+        </Box>
+      </Box>
+    </Size>
+    <Size name="Stick" class="cap-size round-size" visibility="collapsed">
+      <Box name="StickEdge" class="cap-edge stick-edge">
+        <Box name="StickFace" class="cap-face stick-face">
+          <Text name="StickText" class="cap-text stick-text">R</Text>
+        </Box>
+      </Box>
+    </Size>
+  </Stack>
+</Widget>

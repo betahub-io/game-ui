@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The report widget, direction B: a full-screen form over the game. What
+     happened on the left, what gets sent on the right, actions in the prompt bar.
+     A port of the Unity widget (Runtime/UI/BugReportWidget.uxml).
+
+     UBH_ReportScreenWidget binds the named widgets below, fills the texts, builds the
+     attachment rows, panes and prompts from BH_AttachmentRow, BH_ClipFrame,
+     BH_TextLine and BH_PromptItem, and switches state classes from the stylesheet.
+     The header's tabs are BH_Tabs, created into TabsSlot and PreviewTabsSlot.
+     Keep the names when customizing. The texts here are what the designer sees;
+     focus, hover and the other states are classes the widget switches at runtime. -->
+<Widget asset="BH_ReportScreen" styles="BH_Widgets.bhui.css" umg.parent="BH_ReportScreenWidget">
+  <Stack name="Root">
+
+    <!-- the game stays faintly visible on the right, as on a pause screen -->
+    <Box name="Scrim" class="scrim" align-x="fill" align-y="fill" />
+    <Row name="ScrimSplit" visibility="passive"
+        align-x="fill" align-y="fill">
+      <Box name="ScrimLeft" class="scrim-left" grow="51.5" />
+      <Space name="ScrimRight" grow="48.5" />
+    </Row>
+
+    <!-- compose, sending, uploading and sent: two columns -->
+    <Row name="Screen" align-x="fill" align-y="fill"
+        margin="96 54 96 144">
+      <!-- Unity's column is 47.8% including 7px of padding each side; the padding sits
+           inside an Overlay because a box slot's padding would change the Fill shares -->
+      <Stack name="LeftColumn" grow="47.8">
+      <Column name="Left" align-x="fill" align-y="fill"
+          margin-right="14">
+        <Column name="Head" class="head">
+          <Text name="Kicker" class="kicker">BETAHUB</Text>
+          <Text name="Title" class="title">REPORT A BUG</Text>
+          <!-- the tabs take the title's place and height; filled with BH_Tabs at runtime -->
+          <Size name="TabsSlot" class="tabs-slot" visibility="collapsed" />
+          <Text name="Subtitle" class="sub">Goes straight to the developers</Text>
+        </Column>
+
+        <Column name="Form">
+          <Size name="TypeRow" class="row-size field">
+            <Box name="TypeRowBox" class="row">
+              <Row name="TypeRowLine">
+                <Text name="TypeName" class="row-name">Report type</Text>
+                <Space name="TypeGap" class="row-gap" />
+                <Box name="TypeSwitch" class="switch">
+                  <Row name="TypeSwitchLine">
+                    <Box name="TypeBug" class="switch-option">
+                      <Text name="TypeBugText" class="switch-text">BUG</Text>
+                    </Box>
+                    <Box name="TypeSuggestion" class="switch-option">
+                      <Text name="TypeSuggestionText" class="switch-text">SUGGESTION</Text>
+                    </Box>
+                  </Row>
+                </Box>
+              </Row>
+            </Box>
+          </Size>
+
+          <Column name="DescriptionField" class="field">
+            <Row name="DescriptionTop" class="field-top">
+              <Text name="DescriptionLabel" class="label">WHAT HAPPENED</Text>
+              <Space name="DescriptionTopGap" grow="1" />
+              <Text name="DescriptionTag" class="tag">required</Text>
+            </Row>
+            <Stack name="DescriptionWrap">
+              <Box name="DescriptionGlow" class="glow" />
+              <Box name="DescriptionBox" class="box">
+                <Size name="DescriptionSize" min-height="112"
+                    max-height="216">
+                  <Stack name="DescriptionStack">
+                    <Input lines="multi" name="DescriptionInput" class="input input-lines" context-menu="off" />
+                    <Text name="DescriptionHint" class="hint">Describe what happened</Text>
+                  </Stack>
+                </Size>
+              </Box>
+            </Stack>
+            <!-- shown once the player tries to send a description shorter than BetaHub takes -->
+            <Text name="DescriptionNote" class="field-note" visibility="collapsed">Write at least 50 characters (9 more).</Text>
+          </Column>
+
+          <Column name="StepsField" class="field">
+            <Row name="StepsTop" class="field-top">
+              <Text name="StepsLabel" class="label">STEPS TO REPRODUCE</Text>
+              <Space name="StepsTopGap" grow="1" />
+              <Text name="StepsTag" class="tag">optional</Text>
+            </Row>
+            <Stack name="StepsWrap">
+              <Box name="StepsGlow" class="glow" />
+              <Box name="StepsBox" class="box">
+                <Size name="StepsSize" max-height="144">
+                  <Stack name="StepsStack">
+                    <Input lines="multi" name="StepsInput" class="input input-lines" context-menu="off" />
+                    <Text name="StepsHint" class="hint">Add steps if you can. It helps a lot.</Text>
+                  </Stack>
+                </Size>
+              </Box>
+            </Stack>
+          </Column>
+
+          <Size name="TermsRow" class="row-size">
+            <Box name="TermsRowBox" class="row">
+              <Row name="TermsRowLine">
+                <Size name="TermsCheck" class="check-size">
+                  <Box name="TermsCheckBox" class="check">
+                    <Text name="TermsCheckMark" class="check-mark">✓</Text>
+                  </Box>
+                </Size>
+                <Text name="TermsName" class="row-name">I accept the terms of bug reporting</Text>
+              </Row>
+            </Box>
+          </Size>
+          <!-- shown once the player tries to send without accepting the terms -->
+          <Text name="TermsNote" class="field-note" visibility="collapsed">Accept the terms to send.</Text>
+        </Column>
+
+        <Column name="Sent" visibility="collapsed">
+          <Column name="EmailField" class="field">
+            <Row name="EmailTop" class="field-top">
+              <Text name="EmailLabel" class="label">EMAIL ME WHEN IT'S FIXED</Text>
+              <Space name="EmailTopGap" grow="1" />
+              <Text name="EmailTag" class="tag">optional</Text>
+            </Row>
+            <Stack name="EmailWrap">
+              <Box name="EmailGlow" class="glow" />
+              <Box name="EmailBox" class="box">
+                <Stack name="EmailStack">
+                  <Input name="EmailInput" class="input" context-menu="off" />
+                  <Text name="EmailHint" class="hint">you@example.com</Text>
+                </Stack>
+              </Box>
+            </Stack>
+          </Column>
+          <Text name="SentNote" class="note">One email when it's fixed. Nothing else, no account.</Text>
+          <Size name="LinkRow" class="row-size">
+            <Box name="LinkRowBox" class="row">
+              <Row name="LinkRowLine">
+                <Text name="LinkName" class="row-name">Report link</Text>
+                <Space name="LinkGap" class="row-gap" />
+                <Text name="LinkValue" class="row-value">COPY</Text>
+              </Row>
+            </Box>
+          </Size>
+        </Column>
+      </Column>
+      </Stack>
+
+      <Space name="Gutter" grow="7.8" />
+
+      <Column name="Right" grow="44.4">
+        <!-- 16:9 of the column's width; UBH_ReportScreenWidget keeps the height in step -->
+        <Size name="PaneSize" height="431">
+          <Box name="Pane" class="pane">
+            <Stack name="PaneContent" class="pane-content">
+              <Size name="PaneImageSize" align-x="center" align-y="center">
+                <Image name="PaneImage" tint="#2A2420" />
+              </Size>
+              <Text name="PaneEmpty" class="empty" visibility="collapsed">No screenshot this time</Text>
+              <Grid name="PaneFrames" visibility="collapsed" cell-padding="2 4"
+                  align-x="fill" align-y="fill" margin="10 8" />
+              <Column name="PaneLog" visibility="collapsed"
+                  align-x="fill" align-y="fill" margin="23 19" />
+            </Stack>
+          </Box>
+        </Size>
+        <Row name="Caption" margin="0 15 0 25">
+          <Text name="CaptionLeft" class="caption">YOUR SCREENSHOT · THIS FRAME</Text>
+          <Space name="CaptionGap" grow="1" />
+          <Box name="CaptionAction" class="caption-action">
+            <Row name="CaptionRight">
+              <Row name="CaptionGlyph" align-y="center" />
+              <Text name="CaptionRightText" class="caption-right">13:27:39</Text>
+            </Row>
+          </Box>
+        </Row>
+
+        <Column name="Attachments">
+          <Row name="Group" margin="0 7 0 12">
+            <Text name="GroupLabel" class="group">SENDING ALONG</Text>
+            <Space name="GroupGap" grow="1" />
+            <Text name="GroupCount" class="group">3 OF 3</Text>
+          </Row>
+          <Column name="Rows" />
+        </Column>
+
+        <Column name="SentWith" visibility="collapsed">
+          <Row name="SentWithGroup" margin="0 7 0 12">
+            <Text name="SentWithLabel" class="group">SENT WITH THIS REPORT</Text>
+            <Space name="SentWithGap" grow="1" />
+            <Text name="SentWithCount" class="group">3</Text>
+          </Row>
+          <Text name="SentList" class="sent-list">Screenshot · Last 60 s of play · Game log</Text>
+        </Column>
+      </Column>
+    </Row>
+
+    <!-- full-screen preview of one attachment -->
+    <Stack name="Preview" visibility="collapsed"
+        align-x="fill" align-y="fill">
+      <Row name="PreviewHead" align-x="fill" align-y="start"
+          margin="96 54 96 0">
+        <Column name="PreviewTitles" grow="1">
+          <Text name="PreviewKicker" class="kicker">BETAHUB</Text>
+          <Size name="PreviewTabsSlot" class="tabs-slot" />
+          <Text name="PreviewSubtitle" class="sub">Game log · Last lines · the full file is sent</Text>
+        </Column>
+        <Text name="PreviewCount" class="caption" align-y="end" margin-left="24">3 OF 3</Text>
+      </Row>
+      <Row name="PreviewBody" align-x="fill" align-y="fill"
+          margin="96 242 96 144">
+        <Size name="PreviewListSize" width="461" margin-right="38">
+          <Column name="PreviewList" />
+        </Size>
+        <Box name="PreviewPane" class="pane" grow="1">
+          <Stack name="PreviewContent" class="pane-content">
+            <Size name="PreviewImageSize" align-x="center" align-y="center">
+              <Image name="PreviewImage" tint="#2A2420" />
+            </Size>
+            <Text name="PreviewEmpty" class="empty" visibility="collapsed">No screenshot this time</Text>
+            <Grid name="PreviewFrames" visibility="collapsed" cell-padding="2 4"
+                align-x="fill" align-y="fill" margin="10 8" />
+            <Scroll name="PreviewLog" class="log-scroll" visibility="collapsed" scrollbar-width="10"
+                align-x="fill" align-y="fill" margin="23 19 8 19">
+              <Column name="PreviewLogLines" />
+            </Scroll>
+          </Stack>
+        </Box>
+      </Row>
+    </Stack>
+
+    <!-- prompt bar: a 1px line, then the prompts centred in 70px and 54px below them.
+         Not one Border with bottom padding and centring: Slate centres a child with
+         asymmetric padding by the whole difference, not half of it as CSS does. -->
+    <Column name="Bar" align-x="fill" align-y="end">
+      <Size name="BarLineSize" height="1">
+        <Box name="BarLine" class="bar-line" />
+      </Size>
+      <Box name="BarFill" class="bar">
+        <Column name="BarRows">
+          <Size name="BarSize" height="70">
+            <Row name="Prompts" align-y="center">
+              <Row name="PromptsLeft" align-y="center" />
+              <Space name="PromptsGap" grow="1" />
+              <Row name="PromptsRight" align-y="center" />
+            </Row>
+          </Size>
+          <Space name="BarBottom" width="0" height="54" />
+        </Column>
+      </Box>
+    </Column>
+  </Stack>
+</Widget>

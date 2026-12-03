@@ -1,0 +1,19 @@
+{
+  "families": {
+    "barlow": {
+      "umg": "/Script/Engine.Font'/BetaHubBugReporter/Fonts/Barlow.Barlow'",
+      "licence": "Barlow-OFL.txt",
+      "faces": {"regular": "Barlow-Regular.ttf", "medium": "Barlow-Medium.ttf", "bold": "Barlow-Bold.ttf"}
+    },
+    "barlow-semi-condensed": {
+      "umg": "/Script/Engine.Font'/BetaHubBugReporter/Fonts/BarlowSemiCondensed.BarlowSemiCondensed'",
+      "licence": "Barlow-OFL.txt",
+      "faces": {"semibold": "BarlowSemiCondensed-SemiBold.ttf", "bold": "BarlowSemiCondensed-Bold.ttf"}
+    },
+    "jetbrains-mono": {
+      "umg": "/Script/Engine.Font'/BetaHubBugReporter/Fonts/JetBrainsMono.JetBrainsMono'",
+      "licence": "JetBrainsMono-OFL.txt",
+      "faces": {"regular": "JetBrainsMono-Regular.ttf"}
+    }
+  }
+}
