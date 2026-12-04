@@ -95,6 +95,7 @@ static func _base(node: Node) -> Dictionary:
 			base["background"] = "#" + box.bg_color.to_html()
 			base["border-color"] = "#" + box.border_color.to_html()
 			base["border-width"] = box.border_width_left
+			base["radius"] = box.corner_radius_top_left
 		"text", "input":
 			base["color"] = "#" + node.get_theme_color("font_color").to_html()
 			var f: Dictionary = d["font"]
@@ -156,6 +157,12 @@ static func _apply(node: Control, v: Dictionary) -> void:
 			box.border_width_top = width
 			box.border_width_right = width
 			box.border_width_bottom = width
+			# A theme's --bh-radius: the boxes whose rules use it; pills keep their own.
+			var radius := int(float(v["radius"]))
+			box.corner_radius_top_left = radius
+			box.corner_radius_top_right = radius
+			box.corner_radius_bottom_right = radius
+			box.corner_radius_bottom_left = radius
 		"text", "input":
 			node.add_theme_color_override("font_color", Color.html(v["color"]))
 			_apply_font(node, d, str(v["font-family"]), str(v["font-weight"]), float(v["font-size"]),
