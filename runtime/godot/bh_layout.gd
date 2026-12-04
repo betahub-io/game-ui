@@ -73,8 +73,10 @@ static func line_width(text: String, font: Font, ppem: int, spacing: int) -> flo
 	return w
 
 
-## Greedy word wrap at `limit`, as Slate breaks Latin text.
-static func wrap_lines(text: String, font: Font, ppem: int, spacing: int, limit: float) -> PackedStringArray:
+## Greedy word wrap at `limit`, as Slate breaks Latin text. With break_words (Slate's
+## AllowPerCharacterWrapping), a word too long for a line of its own is broken by character.
+static func wrap_lines(text: String, font: Font, ppem: int, spacing: int, limit: float,
+		break_words := false) -> PackedStringArray:
 	var out := PackedStringArray()
 	for para in text.split("\n"):
 		var words := _words(para)
@@ -86,8 +88,20 @@ static func wrap_lines(text: String, font: Font, ppem: int, spacing: int, limit:
 				line = w
 			else:
 				line = trial
+			while break_words and line_width(line.strip_edges(false, true), font, ppem, spacing) > limit:
+				var fits := _chars_that_fit(line, font, ppem, spacing, limit)
+				out.append(line.substr(0, fits))
+				line = line.substr(fits)
 		out.append(line.strip_edges(false, true))
 	return out
+
+
+## How many characters from the start of text fit in limit; at least one, so wrapping goes on.
+static func _chars_that_fit(text: String, font: Font, ppem: int, spacing: int, limit: float) -> int:
+	var count := 1
+	while count < text.length() and line_width(text.substr(0, count + 1), font, ppem, spacing) <= limit:
+		count += 1
+	return count
 
 
 static func _words(para: String) -> PackedStringArray:
@@ -109,7 +123,7 @@ static func text_size(text: String, d: Dictionary, font: Font, wrap_at: float) -
 	var ppem: int = d["ppem"]
 	var spacing: int = d.get("spacing", 0)
 	var lines: PackedStringArray = text.split("\n") if wrap_at < 0.0 \
-			else wrap_lines(text, font, ppem, spacing, wrap_at)
+			else wrap_lines(text, font, ppem, spacing, wrap_at, d.get("break_words", false))
 	var w := 0.0
 	for l in lines:
 		w = maxf(w, line_width(l, font, ppem, spacing))

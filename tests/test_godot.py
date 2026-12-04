@@ -48,6 +48,13 @@ class ScenesTest(unittest.TestCase):
         self.assertIn("corner_radius_top_left = 10", row.split("\n\n")[0])
         self.assertIn("opentype_features = {1801810542: 0}", scene)  # no kerning, as Slate
 
+    def test_wrap_anywhere_breaks_only_words_too_long_for_a_line(self):
+        # Slate's AllowPerCharacterWrapping: Godot's AUTOWRAP_WORD_SMART, not AUTOWRAP_ARBITRARY.
+        scene = self.scene("BH_ReportScreen")
+        node = scene[scene.index('[node name="DescriptionInput"'):].split("\n\n")[0]
+        self.assertIn("autowrap_mode = 3", node)
+        self.assertIn('"break_words": true', node)
+
     def test_styles_table_has_theme_bindings_and_states(self):
         with open(os.path.join(self.gen, "bh_styles.json"), encoding="utf-8") as fh:
             table = json.load(fh)

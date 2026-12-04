@@ -33,7 +33,9 @@ POINTS_PER_INCH = 72.0
 HEAD_FLAG_INTEGER_PPEM = 1 << 3
 PILL_RADIUS = 9999                         # StyleBoxFlat clamps it to half the height
 OPENTYPE_KERN = 0x6B65726E                 # 'kern'
-GODOT_AUTOWRAP = {"word": 2, "anywhere": 1}  # TextServer.AUTOWRAP_WORD, AUTOWRAP_ARBITRARY
+# TextServer.AUTOWRAP_WORD; AUTOWRAP_WORD_SMART, which is Slate's AllowPerCharacterWrapping: whole
+# words, and only a word too long for a line broken by character.
+GODOT_AUTOWRAP = {"word": 2, "anywhere": 3}
 GODOT_HALIGN = {"start": 0, "center": 1, "end": 2}
 MOUSE_STOP, MOUSE_PASS, MOUSE_IGNORE = 0, 1, 2
 X_ALIGN = {"fill": "fill", "start": "left", "center": "center", "end": "right"}
@@ -303,6 +305,7 @@ class Scene:
         self._text_common(node, props, meta, out, where, "font_color")
         wrap = props.get("wrap", "none")
         meta["wrap"] = wrap != "none"
+        meta["break_words"] = wrap == "anywhere"
         meta["justify"] = props.get("text-align", "start")
         out += [("text", gd_value(node.text or "")), ("vertical_alignment", "0"),
                 ("horizontal_alignment", str(GODOT_HALIGN[meta["justify"]]))]
@@ -318,6 +321,7 @@ class Scene:
             out.append(("theme_override_styles/%s" % state, 'SubResource("%s")' % empty))
         out.append(("context_menu_enabled", "false" if props.get("context-menu") == "off" else "true"))
         meta["wrap"] = multi  # MultiLineEditableText wraps by default in UMG
+        meta["break_words"] = multi and props.get("wrap", "word") == "anywhere"
         if multi:
             out += [("wrap_mode", "1"), ("autowrap_mode", str(GODOT_AUTOWRAP.get(props.get("wrap", "word"), 2)))]
         return ("TextEdit" if multi else "LineEdit"), MOUSE_STOP
