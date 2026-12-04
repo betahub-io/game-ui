@@ -6,6 +6,7 @@ extends RefCounted
 ## States are applied over the node's base values in the stylesheet's precedence, so turning one off
 ## restores what the others leave.
 
+const Layout := preload("bh_layout.gd")
 const STYLES_PATH := "res://addons/betahub/ui/generated/bh_styles.json"
 const FONTS_DIR := "res://addons/betahub/ui/fonts/"
 const META_STATES := "bh_states"
@@ -20,6 +21,12 @@ const PT_PER_PX := 0.75
 const LETTER_SPACING_UNIT := 1000.0
 const OPENTYPE_KERN := 0x6B65726E
 const PILL_RADIUS := 9999
+## A scroll box's bar colours: stylesheet property -> key of the scene's "scrollbar" data.
+const SCROLLBAR_COLORS := {"scrollbar-color": "color", "scrollbar-hover-color": "hover",
+		"scrollbar-active-color": "active"}
+## The bar's thumb in each state, as UMG's Normal, Hovered and Dragged thumb images.
+const SCROLLBAR_THUMBS := {"grabber": "scrollbar-color", "grabber_highlight": "scrollbar-hover-color",
+		"grabber_pressed": "scrollbar-active-color"}
 
 static var _table := {}
 static var _font_variations := {}
@@ -41,7 +48,7 @@ static func theme_names() -> PackedStringArray:
 static func set_theme(widget: Control, theme: Variant) -> void:
 	var tokens: Dictionary = table()["themes"][theme] if theme is String else theme
 	widget.set_meta(META_THEME, tokens)
-	var asset: String = widget.get_meta("bh")["asset"]
+	var asset: String = Layout.data(widget)["asset"]
 	var touched := {}
 	for binding in table()["bindings"].get(asset, []):
 		var node := widget.get_node_or_null("%" + binding[0])
@@ -81,7 +88,7 @@ static func _base(node: Node) -> Dictionary:
 	if node.has_meta(META_BASE):
 		return node.get_meta(META_BASE)
 	var base := {}
-	var d: Dictionary = node.get_meta("bh")
+	var d := Layout.data(node)
 	match d["kind"]:
 		"box":
 			var box: StyleBoxFlat = node.get_theme_stylebox("panel")
@@ -96,6 +103,11 @@ static func _base(node: Node) -> Dictionary:
 			base["font-size"] = f["size"]
 			base["letter-spacing"] = f["spacing_em"]
 			base["wrap"] = d.get("wrap", false)
+		"scroll":
+			var bar: Dictionary = d.get("scrollbar", {})
+			for prop in SCROLLBAR_COLORS:
+				if bar.has(SCROLLBAR_COLORS[prop]):
+					base[prop] = bar[SCROLLBAR_COLORS[prop]]
 	node.set_meta(META_BASE, base)
 	return base
 
@@ -112,7 +124,7 @@ static func _theme_of(node: Node) -> Dictionary:
 static func _restyle(node: Control) -> void:
 	var values: Dictionary = _base(node).duplicate()
 	var states: PackedStringArray = node.get_meta(META_STATES, PackedStringArray())
-	var tag: String = TAGS[node.get_meta("bh")["kind"]]
+	var tag: String = TAGS[Layout.data(node)["kind"]]
 	var tokens := _theme_of(node)
 	var rules := []
 	for rule in table()["states"]:
@@ -133,7 +145,7 @@ static func _restyle(node: Control) -> void:
 
 
 static func _apply(node: Control, v: Dictionary) -> void:
-	var d: Dictionary = node.get_meta("bh")
+	var d := Layout.data(node)
 	match d["kind"]:
 		"box":
 			var box: StyleBoxFlat = node.get_theme_stylebox("panel")
@@ -152,6 +164,33 @@ static func _apply(node: Control, v: Dictionary) -> void:
 				var wrap := str(v["wrap"]) in ["true", "word"]
 				d["wrap"] = wrap
 				node.autowrap_mode = TextServer.AUTOWRAP_WORD if wrap else TextServer.AUTOWRAP_OFF
+		"scroll":
+			_apply_scrollbar(node as ScrollContainer, float(d["scrollbar"]["width"]), v)
+
+
+## The vertical bar as UMG draws it: the thumb in the stylesheet's colours, no track, its thickness.
+## Colours the stylesheet leaves out keep the engine's.
+static func _apply_scrollbar(scroll: ScrollContainer, width: float, v: Dictionary) -> void:
+	var bar := scroll.get_v_scroll_bar()
+	var track := StyleBoxEmpty.new()
+	track.content_margin_left = width / 2.0
+	track.content_margin_right = width / 2.0
+	bar.add_theme_stylebox_override("scroll", track)
+	bar.add_theme_stylebox_override("scroll_focus", track)
+	for thumb_state in SCROLLBAR_THUMBS:
+		var prop: String = SCROLLBAR_THUMBS[thumb_state]
+		if v.has(prop):
+			var thumb := StyleBoxFlat.new()
+			thumb.bg_color = Color.html(v[prop])
+			bar.add_theme_stylebox_override(thumb_state, thumb)
+
+
+## Styles a generated scene's scroll bars, which the scene file cannot carry.
+static func style_scrollbars(n: Node) -> void:
+	for c in n.get_children():
+		style_scrollbars(c)
+	if n is ScrollContainer and Layout.data(n).get("kind", "") == "scroll":
+		_restyle(n)
 
 
 static func _em(raw: Variant) -> float:
@@ -184,6 +223,7 @@ static func _font_variation(file: String, spacing: int) -> FontVariation:
 	if not _font_variations.has(key):
 		var base: FontFile = load(FONTS_DIR + file)
 		base.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		base.keep_rounding_remainders = false
 		var fv := FontVariation.new()
 		fv.base_font = base
 		fv.spacing_glyph = spacing

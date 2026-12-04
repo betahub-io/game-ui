@@ -4,6 +4,7 @@ extends Control
 ## A widget placed inside another one (a row in the form) is laid out by its host instead.
 
 const Layout := preload("bh_layout.gd")
+const Styler := preload("bh_styler.gd")
 const DESIGN_HEIGHT := 1080.0
 ## Passes after a change of texts: wrapping text settles over passes, as over Slate's frames.
 const SETTLE_PASSES := 3
@@ -18,6 +19,7 @@ static var _fonts_prepared := {}
 
 func _ready() -> void:
 	_prepare_text(self)
+	Styler.style_scrollbars(self)
 	if fill_viewport:
 		relayout(SETTLE_PASSES)
 
@@ -47,7 +49,8 @@ func _is_nested() -> bool:
 	return Layout.is_laid_out(get_parent())
 
 
-## Slate draws whole-pixel advances without kerning, and steps lines by the face's height.
+## Slate draws whole-pixel advances without kerning (each advance rounded on its own, no remainder
+## carried to the next glyph), and steps lines by the face's height.
 func _prepare_text(n: Node) -> void:
 	for c in n.get_children():
 		_prepare_text(c)
@@ -59,6 +62,7 @@ func _prepare_text(n: Node) -> void:
 	var base: Font = font.base_font if font is FontVariation else font
 	if base is FontFile and not _fonts_prepared.has(base.resource_path):
 		(base as FontFile).subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		(base as FontFile).keep_rounding_remainders = false
 		_fonts_prepared[base.resource_path] = true
 	var ppem: int = d[META_PPEM]
 	var gap := int(d[META_LINE_HEIGHT]) - int(roundf(font.get_height(ppem)))

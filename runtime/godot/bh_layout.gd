@@ -11,6 +11,7 @@ const META := "bh"
 const META_DESIRED := "bh_desired"
 const META_RECT := "bh_rect"
 const META_LAST_WIDTH := "bh_last_width"
+const META_OWN := "bh_own"
 const H := 0
 const V := 1
 const FILL := "fill"
@@ -21,10 +22,20 @@ const STACKING_KINDS := ["stack", "grid"]
 const CARET_WIDTH_PERCENT := 0.08
 const CARET_WIDTH_MIN := 1.0
 const CARET_WIDTH_MAX := 2.0
+# TextEdit wraps this far short of its right edge (TextEdit's wrap_right_offset); Slate wraps
+# short only by the caret's room. The field is widened by the difference to wrap where Slate does.
+const TEXT_EDIT_WRAP_RIGHT_OFFSET := 10.0
 
 
+## A node's layout data, its own to change. The instances of a scene share the dictionary the scene
+## was loaded with, so the first access gives the node its own copy.
 static func data(n: Node) -> Dictionary:
-	return n.get_meta(META, {})
+	if not n.has_meta(META):
+		return {}
+	if not n.has_meta(META_OWN):
+		n.set_meta(META, (n.get_meta(META) as Dictionary).duplicate(true))
+		n.set_meta(META_OWN, true)
+	return n.get_meta(META)
 
 
 static func is_laid_out(n: Node) -> bool:
@@ -274,6 +285,8 @@ static func arrange(n: Control, rect: Rect2) -> void:
 		n.position = rect.position
 	n.size = rect.size
 	var d := data(n)
+	if n is TextEdit:
+		n.size.x = rect.size.x + TEXT_EDIT_WRAP_RIGHT_OFFSET - 2.0 * caret_width(d)
 	n.modulate.a = 0.0 if d.get("hidden", false) else float(d.get("opacity", 1.0))
 	var children := kids(n)
 	var w := rect.size.x
