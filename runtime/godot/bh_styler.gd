@@ -6,7 +6,7 @@ extends RefCounted
 ## States are applied over the node's base values in the stylesheet's precedence, so turning one off
 ## restores what the others leave.
 
-const Layout := preload("bh_layout.gd")
+const BHLayout := preload("bh_layout.gd")
 const STYLES_PATH := "res://addons/betahub/ui/generated/bh_styles.json"
 const FONTS_DIR := "res://addons/betahub/ui/fonts/"
 const META_STATES := "bh_states"
@@ -48,7 +48,7 @@ static func theme_names() -> PackedStringArray:
 static func set_theme(widget: Control, theme: Variant) -> void:
 	var tokens: Dictionary = table()["themes"][theme] if theme is String else theme
 	widget.set_meta(META_THEME, tokens)
-	var asset: String = Layout.data(widget)["asset"]
+	var asset: String = BHLayout.data(widget)["asset"]
 	var touched := {}
 	for binding in table()["bindings"].get(asset, []):
 		var node := widget.get_node_or_null("%" + binding[0])
@@ -88,7 +88,7 @@ static func _base(node: Node) -> Dictionary:
 	if node.has_meta(META_BASE):
 		return node.get_meta(META_BASE)
 	var base := {}
-	var d := Layout.data(node)
+	var d := BHLayout.data(node)
 	match d["kind"]:
 		"box":
 			var box: StyleBoxFlat = node.get_theme_stylebox("panel")
@@ -125,7 +125,7 @@ static func _theme_of(node: Node) -> Dictionary:
 static func _restyle(node: Control) -> void:
 	var values: Dictionary = _base(node).duplicate()
 	var states: PackedStringArray = node.get_meta(META_STATES, PackedStringArray())
-	var tag: String = TAGS[Layout.data(node)["kind"]]
+	var tag: String = TAGS[BHLayout.data(node)["kind"]]
 	var tokens := _theme_of(node)
 	var rules := []
 	for rule in table()["states"]:
@@ -146,7 +146,7 @@ static func _restyle(node: Control) -> void:
 
 
 static func _apply(node: Control, v: Dictionary) -> void:
-	var d := Layout.data(node)
+	var d := BHLayout.data(node)
 	match d["kind"]:
 		"box":
 			var box: StyleBoxFlat = node.get_theme_stylebox("panel")
@@ -196,7 +196,7 @@ static func _apply_scrollbar(scroll: ScrollContainer, width: float, v: Dictionar
 static func style_scrollbars(n: Node) -> void:
 	for c in n.get_children():
 		style_scrollbars(c)
-	if n is ScrollContainer and Layout.data(n).get("kind", "") == "scroll":
+	if n is ScrollContainer and BHLayout.data(n).get("kind", "") == "scroll":
 		_restyle(n)
 
 

@@ -4,7 +4,7 @@ extends SceneTree
 ##       [--theme=Light] [--states=TypeRowBox:row--focused,TypeBug:switch-option--on] [--name=suffix]
 
 const SCENES := "res://addons/betahub/ui/generated/%s.tscn"
-const Styler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
+const BHStyler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
 const DEFAULT_SIZE := Vector2i(1920, 1080)
 const SETTLE_FRAMES := 5
 const RELAYOUT_PASSES := 3
@@ -40,11 +40,11 @@ func _run() -> void:
 	widget.position = Vector2.ZERO
 	widget.size = size
 	if args.has("theme"):
-		Styler.set_theme(widget, args["theme"])
+		BHStyler.set_theme(widget, args["theme"])
 	if args.has("states"):
 		for pair in args["states"].split(","):
 			var node_class: PackedStringArray = pair.split(":")
-			Styler.set_class(widget.get_node("%" + node_class[0]), node_class[1], true)
+			BHStyler.set_class(widget.get_node("%" + node_class[0]), node_class[1], true)
 	for i in SETTLE_FRAMES:
 		await process_frame
 	widget.relayout(RELAYOUT_PASSES)

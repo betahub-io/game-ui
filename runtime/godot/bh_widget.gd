@@ -3,8 +3,8 @@ extends Control
 ## frame, as Unreal does, and scales the design (1920x1080) to the viewport's height.
 ## A widget placed inside another one (a row in the form) is laid out by its host instead.
 
-const Layout := preload("bh_layout.gd")
-const Styler := preload("bh_styler.gd")
+const BHLayout := preload("bh_layout.gd")
+const BHStyler := preload("bh_styler.gd")
 const DESIGN_HEIGHT := 1080.0
 ## Passes after a change of texts: wrapping text settles over passes, as over Slate's frames.
 const SETTLE_PASSES := 3
@@ -19,7 +19,7 @@ static var _fonts_prepared := {}
 
 func _ready() -> void:
 	_prepare_text(self)
-	Styler.style_scrollbars(self)
+	BHStyler.style_scrollbars(self)
 	if fill_viewport:
 		relayout(SETTLE_PASSES)
 
@@ -37,16 +37,16 @@ func relayout(passes: int = SETTLE_PASSES) -> void:
 		scale = Vector2(s, s)
 		rect = Rect2(Vector2.ZERO, viewport / s)
 	for i in passes:
-		Layout.desired(self)
-		Layout.arrange(self, rect)
+		BHLayout.desired(self)
+		BHLayout.arrange(self, rect)
 
 
 func geometry() -> Dictionary:
-	return Layout.geometry(self)
+	return BHLayout.geometry(self)
 
 
 func _is_nested() -> bool:
-	return Layout.is_laid_out(get_parent())
+	return BHLayout.is_laid_out(get_parent())
 
 
 ## Slate draws whole-pixel advances without kerning (each advance rounded on its own, no remainder
@@ -54,7 +54,7 @@ func _is_nested() -> bool:
 func _prepare_text(n: Node) -> void:
 	for c in n.get_children():
 		_prepare_text(c)
-	var d := Layout.data(n)
+	var d := BHLayout.data(n)
 	if not d.has(META_LINE_HEIGHT) or not (n is Control):
 		return
 	var control := n as Control
